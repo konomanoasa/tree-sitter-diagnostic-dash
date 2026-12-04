@@ -1,0 +1,4674 @@
+[
+  {
+    "name": "a completed branch owns its missing fi at EOF",
+    "source": "if :; then :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            13
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "adding fi closes the completed branch",
+    "source": "if :; then :; fi",
+    "expected": []
+  },
+  {
+    "name": "a quoted argument containing an if statement stays source",
+    "source": ": 'if :; then :;'",
+    "expected": []
+  },
+  {
+    "name": "a comment containing fi preserves the indented owner after a UTF-8 command",
+    "source": "printf 'あ'\n  if x; then : # fi",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            15,
+            32
+          ]
+        },
+        "range": [
+          32,
+          32
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            32,
+            32
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            32,
+            32
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "only the innermost open branch reports the first missing fi",
+    "source": "if x; then if y; then z",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            11,
+            23
+          ]
+        },
+        "range": [
+          23,
+          23
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "fragments": []
+      }
+    ],
+    "structure": "(program (if_clause (if_clause issue: (syntax_issue fault: (fi_gap) boundary: (recovery_eof)))))"
+  },
+  {
+    "name": "a completed inner compound command can immediately precede else",
+    "source": "if a; then if b; then :; fi else :; fi",
+    "expected": []
+  },
+  {
+    "name": "fi after a redirected compound command requires a list separator",
+    "source": "if :; then (:) >x fi",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            20
+          ]
+        },
+        "range": [
+          18,
+          20
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            18,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a redirected compound command can immediately precede esac in a final case arm",
+    "source": "case x in a) (:) >x esac",
+    "expected": []
+  },
+  {
+    "name": "fi as the final argument of an else body does not close the original if",
+    "source": "if a; then :; elif b; then :; else echo fi",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            42
+          ]
+        },
+        "range": [
+          42,
+          42
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            42,
+            42
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            42,
+            42
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "continued and NUL-separated keywords retain their original bytes after BOM",
+    "source": "﻿i\\\u0000\nf a; th\u0000en :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            3,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a continued AND list and asynchronous pipeline finish before fi",
+    "source": "if a; then : &&\n echo b | cat &\nfi",
+    "expected": []
+  },
+  {
+    "name": "empty input is a complete program",
+    "source": "",
+    "expected": []
+  },
+  {
+    "name": "a missing pipeline command precedes any missing fi",
+    "source": "if :; then : |",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_continuation",
+          "range": [
+            13,
+            14
+          ]
+        },
+        "range": [
+          14,
+          14
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an unterminated quoted word precedes any missing fi",
+    "source": "if :; then \"",
+    "expected": [
+      {
+        "owner": {
+          "kind": "double_quoted",
+          "range": [
+            11,
+            12
+          ]
+        },
+        "range": [
+          12,
+          12
+        ],
+        "fault": {
+          "kind": "double_quote_gap",
+          "range": [
+            12,
+            12
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            12,
+            12
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an empty consequence cannot establish a missing fi",
+    "source": "if :; then",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            10
+          ]
+        },
+        "range": [
+          10,
+          10
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an elif condition without then still needs its branch body",
+    "source": "if :; then :; elif :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            21
+          ]
+        },
+        "range": [
+          21,
+          21
+        ],
+        "fault": {
+          "kind": "then_gap",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "nested words in parameter, arithmetic and command substitutions close independently",
+    "source": ": \"pre${x:-$(printf %s \"$((1 + $(printf 2)))\")}post\"",
+    "expected": []
+  },
+  {
+    "name": "quote characters and unevaluated expression errors remain arithmetic source",
+    "source": ": $((\"1 +)) $((1) + 2))",
+    "expected": []
+  },
+  {
+    "name": "a lone apostrophe is literal in a double-quoted default parameter word",
+    "source": ": \"${x:-'}\"",
+    "expected": []
+  },
+  {
+    "name": "a colon followed by a brace in operator position consumes that brace",
+    "source": ": \"${a:}word}\" ${01:}more} ${##} ${#%x} ${#:+}",
+    "expected": []
+  },
+  {
+    "name": "dash dollar quotes retain unknown escapes and read escaped apostrophes",
+    "source": ": $'\\q' $'a\\'b' $'\\c\\\\'",
+    "expected": []
+  },
+  {
+    "name": "legacy unread text after a compound command does not open a quoted word",
+    "source": ": `(printf x) ignored \"`",
+    "expected": []
+  },
+  {
+    "name": "an extra right parenthesis ends the legacy command list before any following expansion",
+    "source": ": `printf x)${oops`",
+    "expected": []
+  },
+  {
+    "name": "a closed nested legacy substitution survives the outer backslash removal",
+    "source": ": \"`echo \\`printf x\\``\"",
+    "expected": []
+  },
+  {
+    "name": "the first extra word of a legacy compound command is read before its closing backquote",
+    "source": ": `(printf x) \"`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "double_quoted",
+          "range": [
+            14,
+            15
+          ]
+        },
+        "range": [
+          15,
+          15
+        ],
+        "fault": {
+          "kind": "double_quote_gap",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a local legacy quote fault resumes before a later independent branch",
+    "source": ": `(printf x) \"` more; if :; then :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "double_quoted",
+          "range": [
+            14,
+            15
+          ]
+        },
+        "range": [
+          15,
+          15
+        ],
+        "fault": {
+          "kind": "double_quote_gap",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            23,
+            36
+          ]
+        },
+        "range": [
+          36,
+          36
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            36,
+            36
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            36,
+            36
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a fault inside an escaped nested backquote uses original UTF-8 offsets",
+    "source": ": é`echo \\`(printf x) \"\\``",
+    "expected": [
+      {
+        "owner": {
+          "kind": "double_quoted",
+          "range": [
+            23,
+            25
+          ]
+        },
+        "range": [
+          25,
+          25
+        ],
+        "fault": {
+          "kind": "double_quote_gap",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "arithmetic uses double-quote backslash removal inside a legacy substitution",
+    "source": ": $((`printf \\\"x`))",
+    "expected": [
+      {
+        "owner": {
+          "kind": "double_quoted",
+          "range": [
+            14,
+            16
+          ]
+        },
+        "range": [
+          16,
+          16
+        ],
+        "fault": {
+          "kind": "double_quote_gap",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "the innermost open quote owns the fault across three surrounding word contexts",
+    "source": ": \"${a:-$(echo 'x",
+    "expected": [
+      {
+        "owner": {
+          "kind": "single_quoted",
+          "range": [
+            15,
+            17
+          ]
+        },
+        "range": [
+          17,
+          17
+        ],
+        "fault": {
+          "kind": "single_quote_gap",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      }
+    ],
+    "structure": "(program (word (double_quoted (parameter_expansion (command_substitution (word (single_quoted issue: (syntax_issue fault: (single_quote_gap) boundary: (recovery_eof)))))))))"
+  },
+  {
+    "name": "the apostrophe consumed by a control escape cannot terminate a dollar quote",
+    "source": ": $'\\c'",
+    "expected": [
+      {
+        "owner": {
+          "kind": "dollar_single_quoted",
+          "range": [
+            2,
+            7
+          ]
+        },
+        "range": [
+          7,
+          7
+        ],
+        "fault": {
+          "kind": "dollar_quote_gap",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an operand in a prefix removal uses its own single-quote context",
+    "source": ": \"${x%'missing}\"",
+    "expected": [
+      {
+        "owner": {
+          "kind": "single_quoted",
+          "range": [
+            7,
+            17
+          ]
+        },
+        "range": [
+          17,
+          17
+        ],
+        "fault": {
+          "kind": "single_quote_gap",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a backquote without a closer takes precedence over the unread inner quote",
+    "source": ": `echo \"",
+    "expected": [
+      {
+        "owner": {
+          "kind": "backquote_substitution",
+          "range": [
+            2,
+            9
+          ]
+        },
+        "range": [
+          9,
+          9
+        ],
+        "fault": {
+          "kind": "backquote_gap",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a missing parenthesis belongs to the innermost modern substitution",
+    "source": ": \"$(echo $(printf x",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            10,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "substitution_ending_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "one closing parenthesis leaves an arithmetic expansion incomplete",
+    "source": ": $((1 + (2))",
+    "expected": [
+      {
+        "owner": {
+          "kind": "arithmetic_expansion",
+          "range": [
+            2,
+            13
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "arithmetic_ending_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a consumed colon-brace operator still needs its parameter closer",
+    "source": ": ${x:}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            7
+          ]
+        },
+        "range": [
+          7,
+          7
+        ],
+        "fault": {
+          "kind": "parameter_ending_gap",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a colon at the end of the parameter header requires an operator",
+    "source": ": ${x:",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            6
+          ]
+        },
+        "range": [
+          6,
+          6
+        ],
+        "fault": {
+          "kind": "parameter_operator_gap",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a missing parameter name resumes before the existing brace",
+    "source": ": ${}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            5
+          ]
+        },
+        "range": [
+          4,
+          4
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an invalid multibyte parameter name covers the original code point",
+    "source": ": ${é123}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            10
+          ]
+        },
+        "range": [
+          4,
+          9
+        ],
+        "fault": {
+          "kind": "invalid_parameter_name",
+          "range": [
+            4,
+            6
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "fragments": [
+          [
+            6,
+            9
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a brace inside a quoted damaged operand cannot resume the expansion",
+    "source": ": ${x/\"bad}text\"}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            17
+          ]
+        },
+        "range": [
+          5,
+          16
+        ],
+        "fault": {
+          "kind": "parameter_operator_error",
+          "range": [
+            5,
+            6
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": [
+          [
+            6,
+            16
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a length parameter only accepts the closing brace after its name",
+    "source": ": ${#name:-alt}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            15
+          ]
+        },
+        "range": [
+          9,
+          14
+        ],
+        "fault": {
+          "kind": "parameter_length_suffix_error",
+          "range": [
+            9,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": [
+          [
+            10,
+            14
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a modern substitution reads a surplus compound-command word instead of ignoring its suffix",
+    "source": ": $( (printf x) ignored \" )",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            2,
+            27
+          ]
+        },
+        "range": [
+          16,
+          27
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            16,
+            23
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            27,
+            27
+          ]
+        },
+        "fragments": [
+          [
+            23,
+            27
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an if inside a bounded legacy body reports its fi at the local end",
+    "source": ": `if :; then :;`word",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            3,
+            16
+          ]
+        },
+        "range": [
+          16,
+          16
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "loops, brace groups and function bodies close inside a pipeline",
+    "source": "while :; do { for if\n; do f() (echo \"$if\"); done; } done | until :; do :; done",
+    "expected": []
+  },
+  {
+    "name": "case alternatives accept quoted patterns and an empty final arm",
+    "source": "case if\nin (a|'esac') echo a ;; (esac) esac",
+    "expected": []
+  },
+  {
+    "name": "an empty case and nested simple function bodies are complete commands",
+    "source": "f() g() case x in esac; f",
+    "expected": []
+  },
+  {
+    "name": "descriptor redirects, prefix assignments and compound suffixes can mix",
+    "source": "x=1 3<>log cat 0<&3 2>>err; (x) 1>|out",
+    "expected": []
+  },
+  {
+    "name": "a missing physical end marker finishes each queued document at EOF",
+    "source": "cat <<A <<B\nbody\n",
+    "expected": []
+  },
+  {
+    "name": "quoted and tab-stripped documents drain in declaration order",
+    "source": "cat <<'A' <<-B\n$(unfinished\nA\n\t$(echo ok)\n\tB\necho done",
+    "expected": []
+  },
+  {
+    "name": "a substitution suspends its outer marker and reads its own queued document",
+    "source": "cat <<E\n$(cat <<I\nE\nI\n)\nE\n: after",
+    "expected": []
+  },
+  {
+    "name": "a backquote can close across a quoted parameter operand and its literal body resumes after the marker",
+    "source": ": <<`\"${v:-\"`\n$(\n`${v:-`\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            27,
+            28
+          ]
+        },
+        "range": [
+          28,
+          28
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            28,
+            28
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            28,
+            28
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a parameter started inside a quoted operand shields the surrounding delimiter backquote",
+    "source": ": <<`${v:-\"${v:-`\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            2,
+            18
+          ]
+        },
+        "range": [
+          18,
+          18
+        ],
+        "fault": {
+          "kind": "delimiter_ending_gap",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a pattern in a quoted delimiter parameter shields the outer command parenthesis",
+    "source": ": <<$(\"${v%a)\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            2,
+            14
+          ]
+        },
+        "range": [
+          14,
+          14
+        ],
+        "fault": {
+          "kind": "delimiter_ending_gap",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a delimiter uses quote removal without parsing the command spelling",
+    "source": "cat <<$(if)\ncontents\n$(if)\n: after",
+    "expected": []
+  },
+  {
+    "name": "a legacy remainder can supply the closing parenthesis to a body substitution",
+    "source": ": `cat <<A)$(not shell syntax here)\nA\n`",
+    "expected": []
+  },
+  {
+    "name": "a here-document closed on the substitution declaration line stays local",
+    "source": "x=$(cat <<I); :\n: after",
+    "expected": []
+  },
+  {
+    "name": "until requires do after its condition",
+    "source": "until :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "until_clause",
+          "range": [
+            0,
+            8
+          ]
+        },
+        "range": [
+          8,
+          8
+        ],
+        "fault": {
+          "kind": "do_gap",
+          "range": [
+            8,
+            8
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            8,
+            8
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a loop with an established body requires done",
+    "source": "for x do :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            0,
+            11
+          ]
+        },
+        "range": [
+          11,
+          11
+        ],
+        "fault": {
+          "kind": "done_gap",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a loop variable must be a shell name",
+    "source": "for a-b",
+    "expected": [
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            0,
+            7
+          ]
+        },
+        "range": [
+          4,
+          7
+        ],
+        "fault": {
+          "kind": "invalid_name",
+          "range": [
+            4,
+            7
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a continued double semicolon cannot resume a for header after an invalid variable",
+    "source": "for 1;\\\n; do :; done",
+    "expected": [
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            0,
+            20
+          ]
+        },
+        "range": [
+          4,
+          20
+        ],
+        "fault": {
+          "kind": "invalid_name",
+          "range": [
+            4,
+            5
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": [
+          [
+            5,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "for requires a variable before its header can continue",
+    "source": "for",
+    "expected": [
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            0,
+            3
+          ]
+        },
+        "range": [
+          3,
+          3
+        ],
+        "fault": {
+          "kind": "name_gap",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a brace group requires its closing brace",
+    "source": "{ :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "brace_group",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "range": [
+          4,
+          4
+        ],
+        "fault": {
+          "kind": "group_ending_gap",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a subshell requires its closing parenthesis",
+    "source": "(x",
+    "expected": [
+      {
+        "owner": {
+          "kind": "subshell",
+          "range": [
+            0,
+            2
+          ]
+        },
+        "range": [
+          2,
+          2
+        ],
+        "fault": {
+          "kind": "subshell_ending_gap",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "case requires a subject word",
+    "source": "case",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "range": [
+          4,
+          4
+        ],
+        "fault": {
+          "kind": "case_word_gap",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "case requires in after its subject",
+    "source": "case x\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            7
+          ]
+        },
+        "range": [
+          7,
+          7
+        ],
+        "fault": {
+          "kind": "in_gap",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            7,
+            7
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an alternative after a pattern separator requires a pattern",
+    "source": "case x in (a|",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            13
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "pattern_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a missing case pattern resumes at the item closer and preserves the command after esac",
+    "source": "case x in ) esac\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            16
+          ]
+        },
+        "range": [
+          10,
+          10
+        ],
+        "fault": {
+          "kind": "pattern_gap",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            19,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "missing case patterns after an opener and a pipe resume before a separate missing esac",
+    "source": "case x in () :;; x|) :;;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            24
+          ]
+        },
+        "range": [
+          11,
+          11
+        ],
+        "fault": {
+          "kind": "pattern_gap",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            24
+          ]
+        },
+        "range": [
+          19,
+          19
+        ],
+        "fault": {
+          "kind": "pattern_gap",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            24
+          ]
+        },
+        "range": [
+          24,
+          24
+        ],
+        "fault": {
+          "kind": "esac_gap",
+          "range": [
+            24,
+            24
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            24,
+            24
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a complete pattern requires its closing parenthesis",
+    "source": "case x in (a|b",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            14
+          ]
+        },
+        "range": [
+          14,
+          14
+        ],
+        "fault": {
+          "kind": "pattern_ending_gap",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "case requires esac after its last item",
+    "source": "case x in a|b) :;;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            18
+          ]
+        },
+        "range": [
+          18,
+          18
+        ],
+        "fault": {
+          "kind": "esac_gap",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a standalone function name followed by an opening parenthesis requires its closer",
+    "source": "f(",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            0,
+            2
+          ]
+        },
+        "range": [
+          2,
+          2
+        ],
+        "fault": {
+          "kind": "function_parenthesis_gap",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a function body can start after newlines but must contain a command",
+    "source": "f()\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "range": [
+          4,
+          4
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "dash rejects a special builtin as the name of a function",
+    "source": "set() :",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            0,
+            7
+          ]
+        },
+        "range": [
+          0,
+          3
+        ],
+        "fault": {
+          "kind": "invalid_name",
+          "range": [
+            0,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a missing target belongs to its numbered redirect",
+    "source": ": 3>>",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            2,
+            5
+          ]
+        },
+        "range": [
+          5,
+          5
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            5,
+            5
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            5,
+            5
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a descriptor before a new redirect cannot be the preceding target",
+    "source": ": >2>f",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            2,
+            3
+          ]
+        },
+        "range": [
+          3,
+          3
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a quoted delimiter spelling must close",
+    "source": "cat <<\"END",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            4,
+            10
+          ]
+        },
+        "range": [
+          10,
+          10
+        ],
+        "fault": {
+          "kind": "delimiter_ending_gap",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a command substitution in a body still requires its closing parenthesis",
+    "source": "cat <<E\n$(echo\nE\n",
+    "structure": "(program (here_document (command_substitution issue: (syntax_issue fault: (substitution_ending_gap) boundary: (recovery_eof)))))",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            8,
+            17
+          ]
+        },
+        "range": [
+          17,
+          17
+        ],
+        "fault": {
+          "kind": "substitution_ending_gap",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "the end marker interrupts an unclosed arithmetic expansion in the body",
+    "source": "cat <<E\n$((1\nE\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "arithmetic_expansion",
+          "range": [
+            8,
+            13
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "arithmetic_ending_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an unclosed command in the second body owns the failure after the quoted first body",
+    "source": "cat <<'A' <<B\n$(literal\nA\n$(bad",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            26,
+            31
+          ]
+        },
+        "range": [
+          31,
+          31
+        ],
+        "fault": {
+          "kind": "substitution_ending_gap",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a doubled dollar protects an opening delimiter character",
+    "source": "cat <<\"$$(\"\n$(literal\n$$(\n: after",
+    "expected": []
+  },
+  {
+    "name": "a decoded dollar quote matches a multi-line delimiter after leading tabs",
+    "source": "cat <<-$'\\x41\\nB'\n\tA\n\tB\n\tA\nB\n: after",
+    "expected": []
+  },
+  {
+    "name": "a delimiter interrupted by a command substitution resumes on the next physical line",
+    "source": "cat <<E\n${x:-$(echo\nE\n)ok}\nE\n: after",
+    "expected": []
+  },
+  {
+    "name": "a missing body resumes at fi before a separately unfinished for loop",
+    "source": "if :; then fi\nfor x do :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            13
+          ]
+        },
+        "range": [
+          11,
+          11
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            14,
+            25
+          ]
+        },
+        "range": [
+          25,
+          25
+        ],
+        "fault": {
+          "kind": "done_gap",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a stray closer retains quoted newlines in one fragment after a UTF-8 word",
+    "source": ": 雪\n) '中\n文'\n: >",
+    "expected": [
+      {
+        "owner": null,
+        "range": [
+          6,
+          17
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            6,
+            7
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": [
+          [
+            7,
+            17
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            20,
+            21
+          ]
+        },
+        "range": [
+          21,
+          21
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a command separator resumes a damaged pipeline before another redirect",
+    "source": "if :; then : | ; fi\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_continuation",
+          "range": [
+            13,
+            15
+          ]
+        },
+        "range": [
+          15,
+          15
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            22,
+            23
+          ]
+        },
+        "range": [
+          23,
+          23
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an end marker resumes a damaged parameter before the following compound command",
+    "source": "cat <<E\n${v:-\nE\nif :; then :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            8,
+            14
+          ]
+        },
+        "range": [
+          14,
+          14
+        ],
+        "fault": {
+          "kind": "parameter_ending_gap",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            16,
+            29
+          ]
+        },
+        "range": [
+          29,
+          29
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            29,
+            29
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            29,
+            29
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "two independent command lists retain the direct owners of missing redirects",
+    "source": "for x; do : >; : >\ndone",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            12,
+            13
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            17,
+            18
+          ]
+        },
+        "range": [
+          18,
+          18
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an invalid function name resumes at the actual opening parenthesis and preserves its body fault",
+    "source": "set () if :; then :;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            0,
+            20
+          ]
+        },
+        "range": [
+          0,
+          4
+        ],
+        "fault": {
+          "kind": "invalid_name",
+          "range": [
+            0,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            4,
+            4
+          ]
+        },
+        "fragments": [
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            7,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "fi_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a modern substitution resumes at its closer before a later subshell",
+    "source": "echo $( (x) extra) ; (\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            5,
+            18
+          ]
+        },
+        "range": [
+          12,
+          17
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            12,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "subshell",
+          "range": [
+            21,
+            23
+          ]
+        },
+        "range": [
+          23,
+          23
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a surplus word after a function body owns its first lexical failure",
+    "source": "f() (x) ${}",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            8,
+            11
+          ]
+        },
+        "range": [
+          10,
+          10
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a damaged function name and a missing target keep their independent owners",
+    "source": "${}() : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            0,
+            3
+          ]
+        },
+        "range": [
+          2,
+          2
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            2,
+            2
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            8,
+            9
+          ]
+        },
+        "range": [
+          9,
+          9
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "fragments": []
+      }
+    ],
+    "structure": "(program (function_definition (word (parameter_expansion issue: (syntax_issue fault: (parameter_name_gap) boundary: (recovery_resume)))) (io_redirect issue: (syntax_issue fault: (redirect_target_gap) boundary: (recovery_eof)))))"
+  },
+  {
+    "name": "the same if owns missing commands at two separate branch boundaries",
+    "source": "if then :; else fi",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            18
+          ]
+        },
+        "range": [
+          3,
+          3
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            18
+          ]
+        },
+        "range": [
+          16,
+          16
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a dollar-quoted delimiter keeps a backslash and newline in its matching bytes",
+    "source": "cat <<$'L\\\nR'\nLR\n)\nL\\\nR\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            26,
+            27
+          ]
+        },
+        "range": [
+          27,
+          27
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            27,
+            27
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            27,
+            27
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an arithmetic delimiter can close across a line continuation",
+    "source": "cat <<$((1)\\\n)\ncontent\n$((1))\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            32,
+            33
+          ]
+        },
+        "range": [
+          33,
+          33
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            33,
+            33
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            33,
+            33
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "continued length and value operators match both queued delimiters",
+    "source": "cat <<${#\\\nx} <<${v:\\\n-y}\nfirst\n${#x}\nsecond\n${v:-y}\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            55,
+            56
+          ]
+        },
+        "range": [
+          56,
+          56
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            56,
+            56
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            56,
+            56
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a missing command after negation precedes issues in the queued body and the following command",
+    "source": "cat <<E; !\n${}\nE\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_continuation",
+          "range": [
+            9,
+            10
+          ]
+        },
+        "range": [
+          10,
+          10
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            11,
+            14
+          ]
+        },
+        "range": [
+          13,
+          13
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            19,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a rejected header newline fixes the first fault before a queued document is read",
+    "source": "cat <<E; case\n$(unclosed\nE\n",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            9,
+            27
+          ]
+        },
+        "range": [
+          13,
+          27
+        ],
+        "fault": {
+          "kind": "case_word_gap",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            27,
+            27
+          ]
+        },
+        "fragments": [
+          [
+            13,
+            27
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a pipeline continuation newline still reads pending here-documents",
+    "source": "cat <<E |\n$((x\nE\ncat",
+    "expected": [
+      {
+        "owner": {
+          "kind": "arithmetic_expansion",
+          "range": [
+            10,
+            15
+          ]
+        },
+        "range": [
+          15,
+          15
+        ],
+        "fault": {
+          "kind": "arithmetic_ending_gap",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a recovery fragment reads a reserved-word argument and queues its here-document",
+    "source": ") echo if <<Q\n) body\nQ\n: >",
+    "expected": [
+      {
+        "owner": null,
+        "range": [
+          0,
+          13
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            0,
+            1
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            13,
+            13
+          ]
+        },
+        "fragments": [
+          [
+            1,
+            13
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            25,
+            26
+          ]
+        },
+        "range": [
+          26,
+          26
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            26,
+            26
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            26,
+            26
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "recovery skips separators inside the parenthesis that caused the fault",
+    "source": "x y( x ;\n: >\n); : >",
+    "expected": [
+      {
+        "owner": null,
+        "range": [
+          3,
+          14
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            3,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": [
+          [
+            4,
+            14
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            18,
+            19
+          ]
+        },
+        "range": [
+          19,
+          19
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a stray closer in a branch recovers before its closing keyword and a later command",
+    "source": "if :; then x )\nfi\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            17
+          ]
+        },
+        "range": [
+          13,
+          14
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            13,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            20,
+            21
+          ]
+        },
+        "range": [
+          21,
+          21
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a case body resumes at the start of the double semicolon and checks the next arm",
+    "source": "case x in a) (x) unexpected ;; b) : >\nesac",
+    "expected": [
+      {
+        "owner": {
+          "kind": "case_clause",
+          "range": [
+            0,
+            42
+          ]
+        },
+        "range": [
+          17,
+          28
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            17,
+            27
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            28,
+            28
+          ]
+        },
+        "fragments": [
+          [
+            27,
+            28
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            36,
+            37
+          ]
+        },
+        "range": [
+          37,
+          37
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            37,
+            37
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            37,
+            37
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an unterminated compound command in a recovery fragment keeps its inner newline",
+    "source": ") if :; then\n: >",
+    "expected": [
+      {
+        "owner": null,
+        "range": [
+          0,
+          16
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            0,
+            1
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": [
+          [
+            1,
+            16
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a substitution resumes at its closing parenthesis after a redirect in the damaged command",
+    "source": "echo $( (x) extra >out) ; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            5,
+            23
+          ]
+        },
+        "range": [
+          12,
+          22
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            12,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            22,
+            22
+          ]
+        },
+        "fragments": [
+          [
+            17,
+            22
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            28,
+            29
+          ]
+        },
+        "range": [
+          29,
+          29
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            29,
+            29
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            29,
+            29
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "recovery preserves a word issue without publishing a function from the skipped suffix",
+    "source": "(x) ${}() :; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            4,
+            7
+          ]
+        },
+        "range": [
+          6,
+          6
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            15,
+            16
+          ]
+        },
+        "range": [
+          16,
+          16
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": []
+      }
+    ],
+    "structure": "(program (word (parameter_expansion issue: (syntax_issue fault: (parameter_name_gap) boundary: (recovery_resume)))) (io_redirect issue: (syntax_issue fault: (redirect_target_gap) boundary: (recovery_eof))))"
+  },
+  {
+    "name": "a dollar-quoted control digit matches the delimiter before a missing redirect",
+    "source": "cat <<$'\\c7'\nw\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            17,
+            18
+          ]
+        },
+        "range": [
+          18,
+          18
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "command and backquote delimiter groups keep a literal backslash through parameter operands",
+    "source": "cat <<$(a\\q) <<`${v#b\\q}`\n$(a\\q)\n`${v#b\\q}`\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            46,
+            47
+          ]
+        },
+        "range": [
+          47,
+          47
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            47,
+            47
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            47,
+            47
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a nested double quote in a delimiter parameter removes the backslash before a closing brace",
+    "source": "cat <<\"${s:-\"a\\}z\"}\"\n${s:-a}z}\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            33,
+            34
+          ]
+        },
+        "range": [
+          34,
+          34
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            34,
+            34
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            34,
+            34
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "damaged parameter headers resume at their own braces before the missing redirect target",
+    "source": ": ${'}${v\\}${v:`}${#n\\}}\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            2,
+            6
+          ]
+        },
+        "range": [
+          4,
+          5
+        ],
+        "fault": {
+          "kind": "invalid_parameter_name",
+          "range": [
+            4,
+            5
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            5,
+            5
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            6,
+            11
+          ]
+        },
+        "range": [
+          9,
+          10
+        ],
+        "fault": {
+          "kind": "parameter_operator_error",
+          "range": [
+            9,
+            10
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            11,
+            17
+          ]
+        },
+        "range": [
+          15,
+          16
+        ],
+        "fault": {
+          "kind": "parameter_operator_error",
+          "range": [
+            15,
+            16
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            16,
+            16
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            17,
+            24
+          ]
+        },
+        "range": [
+          21,
+          23
+        ],
+        "fault": {
+          "kind": "parameter_length_suffix_error",
+          "range": [
+            21,
+            22
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            23,
+            23
+          ]
+        },
+        "fragments": [
+          [
+            22,
+            23
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            27,
+            28
+          ]
+        },
+        "range": [
+          28,
+          28
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            28,
+            28
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            28,
+            28
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a quoted tab-stripped body passes its assignment to the next legacy substitution",
+    "source": ": `cat <<-'A' <<B)\tv=1\nA\n\\`() :\\`\nB\n`",
+    "expected": []
+  },
+  {
+    "name": "a continued separator and a NUL after a closer stay outside the unexpected token ranges",
+    "source": ";\\\n)\u0000\n",
+    "expected": [
+      {
+        "owner": null,
+        "range": [
+          0,
+          1
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            0,
+            1
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            1,
+            1
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": null,
+        "range": [
+          3,
+          5
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            3,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            5,
+            5
+          ]
+        },
+        "fragments": [
+          [
+            4,
+            5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a damaged function name and its completed redirect target end at their last source characters",
+    "source": "a\u0000-b\u0000 () >${}\u0000;",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            0,
+            13
+          ]
+        },
+        "range": [
+          0,
+          6
+        ],
+        "fault": {
+          "kind": "invalid_name",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "fragments": [
+          [
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            10,
+            13
+          ]
+        },
+        "range": [
+          12,
+          12
+        ],
+        "fault": {
+          "kind": "parameter_name_gap",
+          "range": [
+            12,
+            12
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            12,
+            12
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "the newline ending the for word list defers a quoted document until after do",
+    "source": "cat <<'E'; for i in\ndo\n)\nE\n:; done; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            38,
+            39
+          ]
+        },
+        "range": [
+          39,
+          39
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            39,
+            39
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            39,
+            39
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a pending document cannot hide an invalid token where the for header requires do",
+    "source": "cat <<E; for i in a\n)\nE\ndo :; done",
+    "expected": [
+      {
+        "owner": {
+          "kind": "for_clause",
+          "range": [
+            9,
+            34
+          ]
+        },
+        "range": [
+          20,
+          34
+        ],
+        "fault": {
+          "kind": "do_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            34,
+            34
+          ]
+        },
+        "fragments": [
+          [
+            20,
+            34
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a carried in faults after the substitution opener and recovers at its closing parenthesis",
+    "source": ": `(cat <<E)in\n$(x)\nE\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            15,
+            19
+          ]
+        },
+        "range": [
+          17,
+          18
+        ],
+        "fault": {
+          "kind": "unexpected_carried_token",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": [
+          [
+            17,
+            18
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a carried double semicolon faults immediately after the physical parenthesis across continuations and NULs",
+    "source": ": `cat <<E;;$\\\n\u0000(\\\n\u0000)\nE\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            12,
+            21
+          ]
+        },
+        "range": [
+          17,
+          20
+        ],
+        "fault": {
+          "kind": "unexpected_carried_token",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": [
+          [
+            17,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a carried in faults after the physical opening backquote and recovers at the mapped closing backquote",
+    "source": ": `(cat <<E)in\n\\`\u0000é\\`\nE\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "backquote_substitution",
+          "range": [
+            16,
+            22
+          ]
+        },
+        "range": [
+          17,
+          21
+        ],
+        "fault": {
+          "kind": "unexpected_carried_token",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "fragments": [
+          [
+            17,
+            21
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an invalid carried function name resumes before the real parenthesis and preserves the body redirect fault",
+    "source": ": `(cat <<E)bad-name\n$(  () : >; :)\nE\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            25,
+            31
+          ]
+        },
+        "range": [
+          25,
+          25
+        ],
+        "fault": {
+          "kind": "invalid_carried_name",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            30,
+            31
+          ]
+        },
+        "range": [
+          31,
+          31
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a nonempty preceding document provides an invalid function name to a backquote substitution",
+    "source": ": `cat <<A <<B)contents\nA\n\\`  () :\\`\nB\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            30,
+            34
+          ]
+        },
+        "range": [
+          30,
+          30
+        ],
+        "fault": {
+          "kind": "invalid_carried_name",
+          "range": [
+            30,
+            30
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            30,
+            30
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an empty preceding document provides a valid function name and the physical header owns its missing parenthesis",
+    "source": ": `cat <<A <<B)A\n\\`  (x\\`\nB\n`",
+    "expected": [
+      {
+        "owner": {
+          "kind": "function_definition",
+          "range": [
+            21,
+            24
+          ]
+        },
+        "range": [
+          22,
+          24
+        ],
+        "fault": {
+          "kind": "function_parenthesis_gap",
+          "range": [
+            22,
+            22
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            24,
+            24
+          ]
+        },
+        "fragments": [
+          [
+            22,
+            24
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a carried token recovers at the bounded end of an unclosed inner substitution before an independent EOF fault",
+    "source": ": `(cat <<E)in\n$(x`; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            15,
+            18
+          ]
+        },
+        "range": [
+          17,
+          18
+        ],
+        "fault": {
+          "kind": "unexpected_carried_token",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": [
+          [
+            17,
+            18
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            23,
+            24
+          ]
+        },
+        "range": [
+          24,
+          24
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            24,
+            24
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            24,
+            24
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "an invalid separator in an empty condition keeps the fragment through physical EOF",
+    "source": "if ; rest",
+    "expected": [
+      {
+        "owner": {
+          "kind": "if_clause",
+          "range": [
+            0,
+            9
+          ]
+        },
+        "range": [
+          3,
+          9
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            3,
+            3
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            9,
+            9
+          ]
+        },
+        "fragments": [
+          [
+            3,
+            9
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an invalid separator in a legacy subshell keeps the fragment up to the closing backquote",
+    "source": ": `( & rest`; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "subshell",
+          "range": [
+            3,
+            11
+          ]
+        },
+        "range": [
+          5,
+          11
+        ],
+        "fault": {
+          "kind": "command_gap",
+          "range": [
+            5,
+            5
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "fragments": [
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            16,
+            17
+          ]
+        },
+        "range": [
+          17,
+          17
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a literal backslash in a single-quoted here-document pattern leaves the next marker active",
+    "source": ": <<E\n${x#'a\\\nE\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "single_quoted",
+          "range": [
+            10,
+            14
+          ]
+        },
+        "range": [
+          14,
+          14
+        ],
+        "fault": {
+          "kind": "single_quote_gap",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            14,
+            14
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            18,
+            19
+          ]
+        },
+        "range": [
+          19,
+          19
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            19,
+            19
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a backslash and newline in a dollar-quoted here-document pattern leave the next marker active",
+    "source": ": <<E\n${x#$'a\\\nE\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "dollar_single_quoted",
+          "range": [
+            10,
+            15
+          ]
+        },
+        "range": [
+          15,
+          15
+        ],
+        "fault": {
+          "kind": "dollar_quote_gap",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": []
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            19,
+            20
+          ]
+        },
+        "range": [
+          20,
+          20
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a newline consumed by a dollar-quote control escape does not start a here-document marker",
+    "source": ": <<E\n${x#$'\\c\nE\n'}\nE\n",
+    "expected": []
+  },
+  {
+    "name": "an invalid parameter name consumes its newline before here-document matching resumes",
+    "source": ": <<E\n${\nE\n}\nE\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "parameter_expansion",
+          "range": [
+            6,
+            12
+          ]
+        },
+        "range": [
+          8,
+          11
+        ],
+        "fault": {
+          "kind": "invalid_parameter_name",
+          "range": [
+            8,
+            9
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            11,
+            11
+          ]
+        },
+        "fragments": [
+          [
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            17,
+            18
+          ]
+        },
+        "range": [
+          18,
+          18
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            18,
+            18
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a legacy document containing only an unquoted continuation carries an empty function name",
+    "source": ": `cat <<A <<B)\\\\\nA\n$( () : )\nB\n`",
+    "expected": []
+  },
+  {
+    "name": "overlapping UTF-8 lines match the first complete tab-stripped multiline delimiter",
+    "source": ": <<-'é\né\nΩ'\n\té\né\né\nΩ\n: >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            31,
+            32
+          ]
+        },
+        "range": [
+          32,
+          32
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            32,
+            32
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            32,
+            32
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a multiline delimiter starting with a UTF-8 continuation byte does not match a character suffix",
+    "source": ": <<$'\\xA9a\\nb'\néa\nb\n: >",
+    "expected": []
+  },
+  {
+    "name": "legacy recovery hands the extra parenthesis back before the unread command",
+    "source": ": `in )\n: >`; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "backquote_substitution",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "range": [
+          3,
+          6
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            3,
+            5
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            6,
+            6
+          ]
+        },
+        "fragments": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            16,
+            17
+          ]
+        },
+        "range": [
+          17,
+          17
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            17,
+            17
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  },
+  {
+    "name": "a recovered legacy terminator is carried into the pending document",
+    "source": ": `cat <<E; in ;;\n$(x)\nE\n`; : >",
+    "expected": [
+      {
+        "owner": {
+          "kind": "backquote_substitution",
+          "range": [
+            2,
+            26
+          ]
+        },
+        "range": [
+          12,
+          15
+        ],
+        "fault": {
+          "kind": "unexpected_token",
+          "range": [
+            12,
+            14
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            15,
+            15
+          ]
+        },
+        "fragments": [
+          [
+            14,
+            15
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "command_substitution",
+          "range": [
+            18,
+            22
+          ]
+        },
+        "range": [
+          20,
+          21
+        ],
+        "fault": {
+          "kind": "unexpected_carried_token",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_resume",
+          "range": [
+            21,
+            21
+          ]
+        },
+        "fragments": [
+          [
+            20,
+            21
+          ]
+        ]
+      },
+      {
+        "owner": {
+          "kind": "io_redirect",
+          "range": [
+            30,
+            31
+          ]
+        },
+        "range": [
+          31,
+          31
+        ],
+        "fault": {
+          "kind": "redirect_target_gap",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "boundary": {
+          "kind": "recovery_eof",
+          "range": [
+            31,
+            31
+          ]
+        },
+        "fragments": []
+      }
+    ]
+  }
+]
