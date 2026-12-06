@@ -1,72 +1,117 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { root } from "../../scripts/tree-sitter.js";
+import {
+  assertMetadata,
+  packageName,
+  referencePlatform,
+  root,
+  run,
+  unpackNpmArchive,
+} from "../support/build.js";
 
-const buildTimeoutMs = 120_000;
-
-test("a wheel built from the Python sdist installs with the language capsule and type information", (context) => {
-  const directory = mkdtempSync(join(tmpdir(), "dash-python-"));
-  context.after(() => rmSync(directory, { recursive: true, force: true }));
-  const options = { cwd: root, timeout: buildTimeoutMs };
-  const output = join(directory, "dist");
-  execFileSync("uv", ["build", "--no-sources", "--out-dir", output, root], {
-    ...options,
-    cwd: directory,
-  });
-  const archives = readdirSync(output).filter(
-    (file) => file.endsWith(".whl") || file.endsWith(".tar.gz"),
-  );
-  assert.equal(archives.length, 2);
-  const wheel = archives.find((file) => file.endsWith(".whl"));
-  assert.ok(wheel);
-  execFileSync(
-    "uv",
-    [
+test("Python distribution metadata matches the configured grammar", {
+  skip: !referencePlatform,
+}, () => {
+  const project = JSON.parse(
+    run("uv", [
       "run",
       "--no-sync",
-      "twine",
-      "check",
-      "--strict",
-      ...archives.map((file) => join(output, file)),
-    ],
-    options,
-  );
-  const environment = join(directory, "environment");
-  execFileSync("uv", ["sync", "--locked", "--no-install-project"], {
-    ...options,
-    env: {
-      ...process.env,
-      UV_PROJECT_ENVIRONMENT: environment,
-    },
-  });
-  const python = join(
-    environment,
-    process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
-  );
-  execFileSync(
-    "uv",
-    ["pip", "install", "--python", python, join(output, wheel)],
-    { ...options, cwd: directory },
-  );
-  execFileSync(python, ["-I", join(root, "test/bindings.test.py")], {
-    ...options,
-    cwd: directory,
-  });
-  execFileSync(
-    python,
-    [
-      "-I",
+      "python",
       "-c",
-      [
-        "from importlib.resources import files",
-        "package = files('tree_sitter_diagnostic_dash')",
-        "assert package.joinpath('binding.pyi').is_file() and package.joinpath('py.typed').is_file()",
-      ].join("\n"),
-    ],
-    { ...options, cwd: directory },
+      "import json, tomllib; print(json.dumps(tomllib.load(open('pyproject.toml', 'rb'))['project']))",
+    ]),
   );
+  assert.equal(project.name, `konomanoasa-${packageName}`);
+  assertMetadata(
+    project.version,
+    project.description,
+    project.license,
+    project.urls?.Repository,
+  );
+});
+
+test("sdist, wheel and npm archives install the public Python binding in isolated environments", () => {
+  const directory = mkdtempSync(join(tmpdir(), `${packageName}-python-`));
+  try {
+    const [python, runtime] = JSON.parse(
+      run("uv", [
+        "run",
+        "--no-sync",
+        "python",
+        "-c",
+        "import json, sys; from importlib.metadata import version; print(json.dumps([sys.executable, 'tree-sitter==' + version('tree-sitter')]))",
+      ]),
+    );
+    const source = join(directory, "source");
+    for (const path of [
+      "LICENSE",
+      "README.md",
+      "bindings/python",
+      "pyproject.toml",
+      "setup.py",
+      "src",
+    ]) {
+      cpSync(join(root, path), join(source, path), { recursive: true });
+    }
+    run("uv", [
+      "build",
+      "--no-sources",
+      "--python",
+      python,
+      "--out-dir",
+      directory,
+      source,
+    ]);
+    const npmOutput = join(directory, "npm-wheel");
+    run("uv", [
+      "build",
+      "--wheel",
+      "--no-sources",
+      "--python",
+      python,
+      "--out-dir",
+      npmOutput,
+      unpackNpmArchive(directory),
+    ]);
+    const archives = [
+      [directory, ".tar.gz"],
+      [directory, ".whl"],
+      [npmOutput, ".whl"],
+    ].map(([output, suffix]) => {
+      const matches = readdirSync(output).filter((name) =>
+        name.endsWith(suffix),
+      );
+      assert.equal(matches.length, 1, suffix);
+      return join(output, matches[0]);
+    });
+    run("uv", ["run", "--no-sync", "twine", "check", "--strict", ...archives]);
+    for (const [index, archive] of archives.entries()) {
+      const environment = join(directory, `env-${index}`);
+      run("uv", ["venv", "--python", python, environment], directory);
+      const executable = join(
+        environment,
+        process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+      );
+      run(
+        "uv",
+        ["pip", "install", "--python", executable, archive, runtime],
+        directory,
+      );
+      run(executable, ["-I", join(root, "test/bindings.test.py")], directory);
+      run(
+        executable,
+        [
+          "-I",
+          "-c",
+          "from importlib.resources import files; assert not files('tree_sitter_diagnostic_dash').joinpath('binding.c').is_file()",
+        ],
+        directory,
+      );
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

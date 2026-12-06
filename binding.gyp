@@ -2,11 +2,7 @@
   "targets": [
     {
       "target_name": "tree_sitter_diagnostic_dash_binding",
-      "sources": [
-        "bindings/node/binding.cc",
-        "src/parser.c",
-        "src/scanner.c"
-      ],
+      "sources": ["bindings/node/binding.cc", "src/parser.c", "src/scanner.c"],
       "include_dirs": ["src"],
       "dependencies": [
         "<!(node -p \"require('node-addon-api').targets\"):node_addon_api_except"

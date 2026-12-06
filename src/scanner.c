@@ -725,8 +725,7 @@ static struct DelimFrame *push_delimiter(
     frame.substitution_depth = stack->depth + 1;
   } else if (parent) {
     frame.keeps_slash = parent->keeps_slash;
-    // A parameter opened in an explicit quote inside another operand must
-    // close before its surrounding substitution can close.
+    // Inside an operand's explicit quotes, parameters must close before the enclosing substitution.
     bool quoted_operand = mode == DOUBLE && parameter_group(parent->kind);
     if (parameter_group(kind) && !quoted_operand)
       frame.substitution_depth = parent->substitution_depth;
@@ -978,7 +977,6 @@ static bool match_multiline(struct Input *line, struct HereBound *bound) {
     bound->scanned = line->index;
     bound->matched = 0;
   }
-  // Candidate lines advance in source order. Share their overlapping prefix scans.
   while (bound->scanned < end) {
     uint8_t bytes[4];
     size_t n = utf8((uint32_t)line->units[bound->scanned++].character, bytes);
@@ -1586,8 +1584,15 @@ static enum Header clause_token(
     finish_wrappers(plan, list->base, t.start);
     f = current(plan, list->base);
   }
-  if (!f || !clause_delimiter(f, t.kind, list->position)) return LIST_TOKEN;
-  if (list->position == EMPTY && f->kind != BEGIN_CASE_CLAUSE)
+  if (!f) return LIST_TOKEN;
+  if (!clause_delimiter(f, t.kind, list->position)) {
+    if (
+      list->position != REDIRECTED_COMPOUND ||
+      !clause_delimiter(f, t.kind, SEPARATED)
+    )
+      return LIST_TOKEN;
+    recover_issue(plan, t, UNEXPECTED_TOKEN, false, t.end, RECOVERY_RESUME);
+  } else if (list->position == EMPTY && f->kind != BEGIN_CASE_CLAUSE)
     recover_issue(plan, t, COMMAND_GAP, false, t.start, RECOVERY_RESUME);
   advance_clause(plan, f, t, list);
   return CONSUMED;

@@ -6,7 +6,7 @@
 [![PyPI](https://img.shields.io/pypi/v/konomanoasa-tree-sitter-diagnostic-dash)](https://pypi.org/project/konomanoasa-tree-sitter-diagnostic-dash/)
 
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for
-diagnostics of the Debian Almquist Shell 0.5.13.5.
+diagnostics of the Debian Almquist Shell 0.5.13.6.
 
 Guarantees cover fresh parsing only.
 
@@ -18,7 +18,7 @@ npm install @konomanoasa/tree-sitter-diagnostic-dash
 
 ## Parsing Policy
 
-[Parsing Policy](https://github.com/konomanoasa/tree-sitter-diagnostic-dash/blob/main/PARSING_POLICY.md)
+[Parsing Policy](PARSING_POLICY.md)
 
 ## Development
 
@@ -29,7 +29,7 @@ npm test
 
 ## Specification
 
-[dash(1) Manual, Version 0.5.13.5](https://manpages.debian.org/experimental/dash/dash.1.en.html)
+[dash(1) Manual](https://manpages.debian.org/experimental/dash/dash.1.en.html)
 
 ## License
 

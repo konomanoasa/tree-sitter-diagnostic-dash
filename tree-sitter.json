@@ -6,7 +6,10 @@
       "title": "Diagnostic dash",
       "scope": "source.diagnostic-dash",
       "path": ".",
-      "external-files": ["src/tokens.h", "src/tokens.json"]
+      "external-files": [
+        "src/tokens.h",
+        "src/tokens.json"
+      ]
     }
   ],
   "metadata": {

@@ -5,6 +5,7 @@ description = "Tree-sitter grammar for diagnostics of dash."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+requires-python = ">=3.13"
 
 [project.urls]
 Repository = "https://github.com/konomanoasa/tree-sitter-diagnostic-dash"
@@ -16,7 +17,7 @@ dev = [
     "setuptools==84.2.1",
     "tree-sitter==0.27.0",
     "twine==7.0.0",
-    "ty==1.1.0",
+    "ty==1.2.0",
 ]
 
 [build-system]
@@ -25,7 +26,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 include-package-data = false
-packages = ["tree_sitter_diagnostic_dash"]
+packages = [
+    "tree_sitter_diagnostic_dash",
+]
 
 [tool.setuptools.package-dir]
 tree_sitter_diagnostic_dash = "bindings/python"
@@ -56,3 +59,15 @@ skip-magic-trailing-comma = true
 
 [tool.ruff.lint.isort]
 split-on-trailing-comma = false
+
+[tool.uv]
+cache-keys = [
+    { file = "LICENSE" },
+    { file = "README.md" },
+    { file = "bindings/python/*" },
+    { file = "pyproject.toml" },
+    { file = "setup.py" },
+    { file = "src/*.c" },
+    { file = "src/*.h" },
+    { file = "src/tree_sitter/*.h" },
+]
